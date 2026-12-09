@@ -172,25 +172,37 @@ window.addEventListener("keydown", e => {
     player.targetX = Math.min(roadLeft + roadWidth - player.w - 4, player.x + laneWidth);
   }
 });
-
-// Fair Traffic Spawner
+// Fair Traffic Spawner (Prevents overlapping cars)
 function spawnTrafficWave() {
-  const availableLanes =[0,1,2,3];
-  for (let i = availableLanes.length - 1; i > 0; i--) {
+  // Only pick lanes that don't already have a car near the top of the screen
+  const safeLanes = [0, 1, 2, 3].filter(lane => {
+    const laneCenter = roadLeft + lane * laneWidth + laneWidth / 2;
+    return !traffic.some(car => Math.abs((car.x + car.w / 2) - laneCenter) < 10 && car.y < player.h * 2.5);
+  });
+
+  if (safeLanes.length === 0) return;
+
+  // Shuffle safe lanes
+  for (let i = safeLanes.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [availableLanes[i], availableLanes[j]] = [availableLanes[j], availableLanes[i]];
+    [safeLanes[i], safeLanes[j]] = [safeLanes[j], safeLanes[i]];
   }
 
-  const count = Math.random() < 0.55 ? 1 : 2;
-  const chosenLanes = availableLanes.slice(0, count);
+  // Spawn at most 2 cars per wave, always leaving at least 1 lane completely open
+  const maxSpawn = Math.min(2, safeLanes.length - 1);
+  if (maxSpawn <= 0) return;
+
+  const count = Math.random() < 0.55 ? 1 : maxSpawn;
+  const chosenLanes = safeLanes.slice(0, count);
 
   chosenLanes.forEach((lane, idx) => {
     const carW = player.w * (0.95 + Math.random() * 0.15);
     const carH = player.h * (0.95 + Math.random() * 0.35);
     const laneCenter = roadLeft + lane * laneWidth + laneWidth / 2;
-    const yOffset = idx * (carH * 1.35);
+    const yOffset = idx * (carH * 1.4);
 
     traffic.push({
+      lane: lane,
       x: laneCenter - carW / 2,
       y: -carH - yOffset,
       w: carW,
@@ -199,6 +211,7 @@ function spawnTrafficWave() {
       color: TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)],
       passed: false
     });
+ 
   });
 }
 
