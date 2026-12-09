@@ -1,0 +1,18 @@
+{
+  "name": "Street Dodger - Portrait Racer",
+  "short_name": "Street Dodger",
+  "description": "Portrait arcade car racing game with customizable cars and road themes.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23111827'/%3E%3Crect x='176' y='96' width='160' height='320' rx='36' fill='%23ef4444'/%3E%3Crect x='196' y='165' width='120' height='70' rx='14' fill='%231e293b'/%3E%3Crect x='196' y='295' width='120' height='50' rx='12' fill='%231e293b'/%3E%3Crect x='190' y='104' width='32' height='14' rx='4' fill='%23fef08a'/%3E%3Crect x='290' y='104' width='32' height='14' rx='4' fill='%23fef08a'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

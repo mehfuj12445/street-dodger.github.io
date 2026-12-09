@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Inside <head> -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Portrait Arcade Racer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<!-- Right before </body> -->
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+</script>
+<body>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-box">SCORE: <span id="scoreVal">0</span></div>
+      <div class="hud-box">BEST: <span id="bestVal">0</span></div>
+      <button id="fullscreen-btn">⛶ Full</button>
+    </div>
+
+    <!-- Start / Customization Screen -->
+    <div id="start-overlay" class="overlay">
+      <h1>Street Dodger</h1>
+      <p class="subtitle">Tap left/right or drag to weave through traffic</p>
+
+      <div class="section-label">Choose Car Color</div>
+      <div class="picker-row" id="car-picker">
+        <button class="color-btn active" data-color="#ef4444" style="background:#ef4444;"></button>
+        <button class="color-btn" data-color="#3b82f6" style="background:#3b82f6;"></button>
+        <button class="color-btn" data-color="#eab308" style="background:#eab308;"></button>
+        <button class="color-btn" data-color="#10b981" style="background:#10b981;"></button>
+        <button class="color-btn" data-color="#a855f7" style="background:#a855f7;"></button>
+        <button class="color-btn" data-color="#f8fafc" style="background:#f8fafc;"></button>
+      </div>
+
+      <div class="section-label">Choose Road Theme</div>
+      <div class="picker-row" id="theme-picker">
+        <button class="theme-btn active" data-theme="day">Daylight</button>
+        <button class="theme-btn" data-theme="night">Neon Night</button>
+        <button class="theme-btn" data-theme="desert">Desert</button>
+        <button class="theme-btn" data-theme="snow">Snow</button>
+      </div>
+
+      <button class="primary-btn" id="start-btn">START RACE</button>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-overlay" class="overlay hidden">
+      <h1>Crashed!</h1>
+      <p class="subtitle">Final Score: <strong id="final-score">0</strong></p>
+      <button class="primary-btn" id="restart-btn">PLAY AGAIN</button>
+      <button class="theme-btn" id="customize-btn" style="margin-top:14px;">Change Car / Theme</button>
+    </div>
+
+    <div id="touch-zones">
+      <span>◀ TAP / DRAG LEFT</span>
+      <span>TAP / DRAG RIGHT ▶</span>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
