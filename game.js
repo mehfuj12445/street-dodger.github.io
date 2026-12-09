@@ -175,7 +175,7 @@ window.addEventListener("keydown", e => {
 
 // Fair Traffic Spawner
 function spawnTrafficWave() {
-  const availableLanes =;
+  const availableLanes =4;
   for (let i = availableLanes.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [availableLanes[i], availableLanes[j]] = [availableLanes[j], availableLanes[i]];
