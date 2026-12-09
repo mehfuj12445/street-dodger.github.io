@@ -1,4 +1,4 @@
-const CACHE_NAME = "street-dodger-v1";
+const CACHE_NAME = "street-dodger-v2";
 const ASSETS = [
   "./",
   "./index.html",
