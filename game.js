@@ -271,6 +271,17 @@ function update() {
   const pad = 4;
   for (let i = traffic.length - 1; i >= 0; i--) {
     const car = traffic[i];
+
+    // Prevent faster cars from driving over slower cars in the same lane
+    for (let j = 0; j < traffic.length; j++) {
+      if (i !== j && traffic[j].lane === car.lane && traffic[j].y > car.y) {
+        const gap = traffic[j].y - (car.y + car.h);
+        if (gap < 18 && car.speed > traffic[j].speed) {
+          car.speed = traffic[j].speed;
+        }
+      }
+    }
+
     car.y += car.speed;
 
     if (!car.passed && car.y > player.y + player.h) {
@@ -291,9 +302,10 @@ function update() {
 
     if (car.y > height + 80) {
       traffic.splice(i, 1);
+    
     }
   }
-}
+      }
 
 function draw() {
   const theme = THEMES[selectedTheme];
