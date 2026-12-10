@@ -110,12 +110,10 @@ function resize() {
   roadLeft = (width - roadWidth) / 2;
   laneWidth = roadWidth / LANES;
 
-  // Slightly smaller car model
   player.w = Math.max(24, Math.min(36, laneWidth * 0.48));
   player.h = player.w * 1.78;
   player.y = height - player.h - 45;
 
-  // Pre-cache headlight gradient
   const oy = -player.h / 2;
   cachedHeadlightGrad = ctx.createLinearGradient(0, oy, 0, oy - 80);
   cachedHeadlightGrad.addColorStop(0, "rgba(255, 250, 205, 0.32)");
@@ -164,7 +162,7 @@ fullscreenBtn.addEventListener("click", () => {
   }
 });
 
-// Controls
+// Controls: Touch Drag & Tap + Smooth Continuous Keyboard
 canvas.addEventListener("pointerdown", e => {
   if (!isRunning || isCrashing) return;
   isDragging = true;
@@ -273,49 +271,48 @@ function spawnExhaust(x, y, isDrifting) {
   });
 }
 
-// Anti-overlap & Guaranteed Escape-Lane Traffic Spawner
+// 4-Lane Zig-Zag Staggered Traffic Spawner with Overtaking Gaps
 function spawnTrafficWave(speed = baseSpeed) {
-  const dangerZoneY = player.h * 3.6;
-  const blockedLanes = new Set();
+  const stepY = player.h * 2.4;
+  const waveSpeed = speed * 0.65;
 
-  for (let i = 0; i < traffic.length; i++) {
-    if (traffic[i].y < dangerZoneY) blockedLanes.add(traffic[i].lane);
+  const patterns = [
+    [0, 3, 1, 2],
+    [3, 0, 2, 1],
+    [1, 3, 0, 2],
+    [2, 0, 3, 1]
+  ];
+  const order = patterns[Math.floor(Math.random() * patterns.length)];
+
+  const openLanes = order.filter(
+    lane => !traffic.some(c => c.lane === lane && c.y < player.h * 3)
+  );
+  if (!openLanes.length) {
+    spawnTimer = 60;
+    return;
   }
 
-  const slotsAvailable = LANES - 1 - blockedLanes.size;
-  if (slotsAvailable <= 0) return;
-
-  const freeLanes = [0, 1, 2, 3].filter(lane => !blockedLanes.has(lane));
-  for (let i = freeLanes.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [freeLanes[i], freeLanes[j]] = [freeLanes[j], freeLanes[i]];
-  }
-
-  const desiredCount = Math.random() < 0.55 ? 1 : 2;
-  const count = Math.min(desiredCount, slotsAvailable, freeLanes.length);
+  const count = Math.min(openLanes.length, 2 + Math.floor(Math.random() * 3));
+  spawnTimer = Math.max(140, 180 - score * 0.3) + (count - 1) * (stepY * 0.85);
 
   for (let idx = 0; idx < count; idx++) {
-    const lane = freeLanes[idx];
-    const carW = player.w * (0.96 + Math.random() * 0.1);
-    const carH = player.h * (0.95 + Math.random() * 0.28);
+    const lane = openLanes[idx];
+    const carW = player.w * 1.02;
+    const carH = player.h * 1.05;
     const laneCenter = roadLeft + lane * laneWidth + laneWidth / 2;
-    const yOffset = idx * (carH * 0.85);
 
-    let carSpeed = speed * (0.55 + Math.random() * 0.22);
-    for (let j = 0; j < traffic.length; j++) {
-      const existing = traffic[j];
-      if (existing.lane === lane && existing.speed < carSpeed) {
-        carSpeed = existing.speed * 0.95;
-      }
+    let finalSpeed = waveSpeed;
+    for (const c of traffic) {
+      if (c.lane === lane && c.speed < finalSpeed) finalSpeed = c.speed;
     }
 
     traffic.push({
       lane,
       x: laneCenter - carW / 2,
-      y: -carH - yOffset,
+      y: -carH - idx * stepY,
       w: carW,
       h: carH,
-      speed: carSpeed,
+      speed: finalSpeed,
       color: TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)],
       passed: false,
       nearMissed: false
@@ -486,11 +483,9 @@ function update(dt) {
   spawnTimer -= currentSpeed * dt;
   if (spawnTimer <= 0) {
     spawnTrafficWave(currentSpeed);
-    spawnTimer = Math.max(155, 230 - score * 0.4);
   }
 
   const pad = 2;
-  // Tightened near-miss bonus range
   const nearMissMargin = laneWidth * 0.16;
 
   for (let i = traffic.length - 1; i >= 0; i--) {
@@ -614,7 +609,7 @@ function draw() {
     drawCar(player.x, player.y, player.w, player.h, selectedCarColor, true, player.tilt);
   }
 
-  // Fast rectangle particles (no per-particle save/restore or arc)
+  // Fast rectangle particles
   for (let i = 0; i < particles.length; i++) {
     const p = particles[i];
     ctx.globalAlpha = Math.max(0, p.alpha);
@@ -721,7 +716,7 @@ function endGame() {
     bestEl.textContent = highScore;
   }
 
-  finalScoreEl.textContent = score;
+ finalScoreEl.textContent = score;
   gameoverOverlay.classList.remove("hidden");
 }
 
